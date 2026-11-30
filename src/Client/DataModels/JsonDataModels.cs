@@ -34,7 +34,7 @@ namespace dotMorten.Unifi.Protect.DataModels
 
     public class WiredConnectionState
     {
-        public int? PhyRate { get; set; }
+        public double? PhyRate { get; set; }
     }
 
     public class Channel
@@ -183,7 +183,7 @@ namespace dotMorten.Unifi.Protect.DataModels
     {
         public int? Channel { get; set; }
         public int? Frequency { get; set; }
-        public int? LinkSpeedMbps { get; set; }
+        public double? LinkSpeedMbps { get; set; }
         public int SignalQuality { get; set; }
         public int SignalStrength { get; set; }
     }
@@ -210,7 +210,7 @@ namespace dotMorten.Unifi.Protect.DataModels
     public class Storage
     {
         public long? Used { get; set; }
-        public double Rate { get; set; }
+        public double? Rate { get; set; }
         public long Available { get; set; }
         public bool IsRecycling { get; set; }
         public long Size { get; set; }
@@ -334,7 +334,7 @@ namespace dotMorten.Unifi.Protect.DataModels
     {
         public int? Channel { get; set; }
         public int? Frequency { get; set; }
-        public int? PhyRate { get; set; }
+        public double? PhyRate { get; set; }
         public int? SignalQuality { get; set; }
         public int? SignalStrength { get; set; }
     }
@@ -374,7 +374,7 @@ namespace dotMorten.Unifi.Protect.DataModels
         public bool IsMicEnabled { get; set; }
         public bool IsRecording { get; set; }
         public bool IsMotionDetected { get; set; }
-        public int? PhyRate { get; set; }
+        public double? PhyRate { get; set; }
         public bool? HdrMode { get; set; }
         public string VideoMode { get; set; }
         public bool IsProbingForWifi { get; set; }
@@ -589,7 +589,8 @@ namespace dotMorten.Unifi.Protect.DataModels
     {
         public string Model { get; set; }
         public long Size { get; set; }
-        public bool Healthy { get; set; }
+        [Newtonsoft.Json.JsonConverter(typeof(StorageHealthConverter))]
+        public bool? Healthy { get; set; }
     }
 
     public class Tmpfs
@@ -768,7 +769,7 @@ namespace dotMorten.Unifi.Protect.DataModels
         public long LastSeen { get; set; }
         public long? ConnectedSince { get; set; }
         public string State { get; set; }
-        public int HardwareRevision { get; set; }
+        public string HardwareRevision { get; set; }
         public string FirmwareVersion { get; set; }
         public object LatestFirmwareVersion { get; set; }
         public string FirmwareBuild { get; set; }
@@ -824,8 +825,8 @@ namespace dotMorten.Unifi.Protect.DataModels
         public string ConnectionHost { get; set; }
         public string Type { get; set; }
         public string Name { get; set; }
-        public long UpSince { get; set; }
-        public DateTimeOffset UpSinceDate => DateTimeOffset.FromUnixTimeMilliseconds(UpSince);
+        public long? UpSince { get; set; }
+        public DateTimeOffset? UpSinceDate => UpSince is { } time ? DateTimeOffset.FromUnixTimeMilliseconds(time) : null;
         public long? Uptime { get; set; }
         public long LastSeen { get; set; }
         public long? ConnectedSince { get; set; }
@@ -838,7 +839,7 @@ namespace dotMorten.Unifi.Protect.DataModels
             }
         }
         public string State { get; set; }
-        public int HardwareRevision { get; set; }
+        public string HardwareRevision { get; set; }
         public string FirmwareVersion { get; set; }
         public string LatestFirmwareVersion { get; set; }
         public string FirmwareBuild { get; set; }
@@ -865,7 +866,7 @@ namespace dotMorten.Unifi.Protect.DataModels
                 return DateTimeOffset.FromUnixTimeMilliseconds(TamperingDetectedAt.Value);
             }
         }
-        public bool IsOpened { get; set; }
+        public bool? IsOpened { get; set; }
         public long? OpenStatusChangedAt { get; set; }
 
         public DateTimeOffset? OpenStatusChangedAtDate
@@ -924,15 +925,17 @@ namespace dotMorten.Unifi.Protect.DataModels
 
     public class Temperature
     {
-        public double Value { get; set; }
-        public SensorThresholdStatus Status { get; set; }
+        public double? Value { get; set; }
+        public SensorThresholdStatus? Status { get; set; }
     }
     public enum SensorThresholdStatus
     {
         Neutral,
         Safe,
         High,
-        Low
+        Low,
+        Offline,
+        Unknown
     }
     public class TemperatureSettings
     {
@@ -948,14 +951,14 @@ namespace dotMorten.Unifi.Protect.DataModels
 
     public class BatteryStatus
     {
-        public int Percentage { get; set; }
+        public int? Percentage { get; set; }
         public bool IsLow { get; set; }
     }
 
     public class BluetoothConnectionState
     {
-        public int SignalQuality { get; set; }
-        public int SignalStrength { get; set; }
+        public int? SignalQuality { get; set; }
+        public int? SignalStrength { get; set; }
     }
 
     public class BridgeCandidate
@@ -976,7 +979,7 @@ namespace dotMorten.Unifi.Protect.DataModels
 
     public class Humidity
     {
-        public int Value { get; set; }
+        public double? Value { get; set; }
         public string Status { get; set; }
     }
 

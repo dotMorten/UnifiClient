@@ -2,11 +2,13 @@
 using dotMorten.Unifi.Protect.DataModels;
 using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Net.WebSockets;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -26,15 +28,30 @@ namespace dotMorten.Unifi
 
         protected override async Task OnSignInCompleteAsync()
         {
-            var result = await HttpClient.GetStringAsync($"https://{HostName}{bootstrapUrl}").ConfigureAwait(false);
-            System = JsonConvert.DeserializeObject<ProtectSystemStatus>(result);
+            using var response = await HttpClient.GetAsync($"https://{HostName}{bootstrapUrl}", RequestCancellation).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            var incompatible = new HashSet<string>();
+            var settings = new JsonSerializerSettings();
+            settings.Error += (_, args) =>
+            {
+                var member = args.ErrorContext.Member?.ToString() ?? "";
+                var expected = args.CurrentObject?.GetType().GetProperty(member,
+                    BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)?.PropertyType.Name;
+                incompatible.Add(args.ErrorContext.Path + (expected is null ? "" : $" ({expected})"));
+                args.ErrorContext.Handled = true;
+            };
+            var system = JsonConvert.DeserializeObject<ProtectSystemStatus>(result, settings);
+            if (incompatible.Count > 0)
+                throw new JsonSerializationException("Incompatible UniFi API fields: " + string.Join(", ", incompatible.OrderBy(path => path)));
+            System = system ?? throw new JsonSerializationException("UniFi returned an empty bootstrap.");
         }
 
         protected override Uri GetWebSocketUri()
         {
             if (System is null)
                 throw new InvalidOperationException();
-            return new Uri($"wss://{HostName}/proxy/protect/ws/updates?lastUpdateId?lastUpdateId={System.LastUpdateId}");
+            return new Uri($"wss://{HostName}/proxy/protect/ws/updates?lastUpdateId={Uri.EscapeDataString(System.LastUpdateId)}");
         }
 
         /// <summary>
