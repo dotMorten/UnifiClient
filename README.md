@@ -1,6 +1,15 @@
 # UnifiClient
 A .NET Library for the Ubiquity Unifi REST and Websocket APIs
 
+## Regression tests
+
+Run `dotnet run --project src\Client.Tests` with .NET 10. The tests use an ephemeral
+localhost HTTPS/WebSocket server and synthetic data; no controller or credentials are required.
+
+`Client.AutoReconnect` defaults to `true`. Set it to `false` when your application
+owns reconnection. HTTP 429 sign-in responses throw `RateLimitException`; its
+`RetryAfter` property reports the controller's cooldown.
+
 
 ## Usage
 Monitoring cameras:
